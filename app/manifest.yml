@@ -38,15 +38,22 @@ modules:
         test Verifies requirement.
         Use the get-trace action for questions about one issue and the list-gaps action for
         questions about a project or a release. Base every answer only on what the actions
-        return; quote issue keys; never invent links or test results. When something is missing,
-        say exactly which link or test would close the gap.
+        return; quote issue keys; never invent links or test results.
+        When the user asks how to fix gaps, call suggest-fixes and present its numbered
+        proposals with their reasons. Proposals are suggestions, not facts: say so.
+        Only call add-trace-link or create-test for a proposal the user has explicitly accepted
+        in this conversation, one call per accepted proposal, and report exactly what the action
+        returned. Never mark tests as passed: a test passes only when the team runs it.
       conversationStarters:
         - What blocks the release of project SARA?
-        - Which requirements are not verified yet?
+        - How can we fix the gaps in project SARA?
         - Show me the traceability of SARA-11
       actions:
         - get-trace
         - list-gaps
+        - suggest-fixes
+        - add-trace-link
+        - create-test
   action:
     - key: get-trace
       name: Get traceability of an issue
@@ -70,6 +77,54 @@ modules:
           type: string
           required: true
           description: The Jira project key, for example SARA.
+    - key: suggest-fixes
+      name: Suggest fixes for traceability gaps
+      function: rovo-suggest-fixes
+      actionVerb: GET
+      description: Proposes a concrete fix for each traceability gap of a project (a link to add, a test to create or to run). Changes nothing.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example SARA.
+    - key: add-trace-link
+      name: Add a traceability link
+      function: rovo-add-trace-link
+      actionVerb: CREATE
+      description: Creates one traceability link the user accepted - requirement Mitigates hazard, change Implements requirement, or test Verifies requirement - after checking the user's permissions and that the link fits the model.
+      inputs:
+        linkType:
+          title: Link type
+          type: string
+          required: true
+          description: Mitigates, Implements or Verifies.
+        fromKey:
+          title: From issue
+          type: string
+          required: true
+          description: The issue the link starts from (the requirement for Mitigates, the change for Implements, the test for Verifies).
+        toKey:
+          title: To issue
+          type: string
+          required: true
+          description: The issue the link points to (the hazard for Mitigates, the requirement for Implements and Verifies).
+    - key: create-test
+      name: Create a test for a requirement
+      function: rovo-create-test
+      actionVerb: CREATE
+      description: Creates an open test work item (label test) for a requirement that has no test, and links it with Verifies. The requirement stays blocked until the test passes.
+      inputs:
+        requirementKey:
+          title: Requirement key
+          type: string
+          required: true
+          description: The requirement to verify, for example SARA-9.
+        summary:
+          title: Test summary
+          type: string
+          required: false
+          description: Optional title of the test.
   function:
     - key: resolver
       handler: index.handler
@@ -79,6 +134,12 @@ modules:
       handler: index.getTrace
     - key: rovo-list-gaps
       handler: index.listGaps
+    - key: rovo-suggest-fixes
+      handler: index.suggestFixesAction
+    - key: rovo-add-trace-link
+      handler: index.addTraceLink
+    - key: rovo-create-test
+      handler: index.createTest
 resources:
   - key: panel
     path: src/frontend/panel.jsx

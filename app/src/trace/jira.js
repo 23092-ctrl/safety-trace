@@ -34,6 +34,13 @@ export async function jira(as, path, options = {}) {
   return text ? JSON.parse(text) : null;
 }
 
+/** Plain text of an Atlassian Document Format value (descriptions). */
+export function adfText(node) {
+  if (!node || typeof node !== 'object') return '';
+  if (node.type === 'text') return node.text || '';
+  return (node.content || []).map(adfText).join(' ');
+}
+
 /** Converts one Jira issue (search result) into the rules' issue and its edges. */
 export function toModel(raw) {
   const f = raw.fields;
@@ -42,6 +49,7 @@ export function toModel(raw) {
     summary: f.summary,
     status: f.status?.name,
     done: f.status?.statusCategory?.key === 'done',
+    text: adfText(f.description).slice(0, 2000),
     ...classify(f.labels || []),
   };
   const edges = [];
@@ -66,7 +74,7 @@ export async function loadProject(projectKey, as = 'app') {
       method: 'POST',
       body: JSON.stringify({
         jql: `project = "${projectKey}" ORDER BY key ASC`,
-        fields: ['summary', 'labels', 'status', 'issuelinks'],
+        fields: ['summary', 'labels', 'status', 'issuelinks', 'description'],
         maxResults: 100,
         nextPageToken,
       }),

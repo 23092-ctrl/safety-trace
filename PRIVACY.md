@@ -9,7 +9,8 @@ issue links), the Jira permissions of the person using it, and the list of Confl
 report is published.
 
 **What it writes, only when a user asks.** The demo project, its work items, issue links and three
-issue link types ("Create the SARA demo project"); one Confluence page per "Publish audit report".
+issue link types ("Create the SARA demo project"); one Confluence page per "Publish audit report";
+one issue link or one test work item for each fix a user accepts and confirms in the Rovo agent.
 
 **What it stores.** Nothing. The app has no database or storage of its own, and it keeps no data
 between requests. It does not send any data outside Atlassian's platform: there is no external

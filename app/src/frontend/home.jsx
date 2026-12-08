@@ -20,7 +20,6 @@ const App = () => {
   return (
     <Stack space="space.300">
       <Stack space="space.100">
-        <Heading size="large">Safety Trace</Heading>
         <Text>
           Traceability for teams building safety-critical systems (automotive, medical, robotics): every change traced to a
           requirement, every safety requirement to the hazard it mitigates, every requirement to a passing test.

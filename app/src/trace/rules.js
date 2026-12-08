@@ -169,3 +169,87 @@ export function projectReport(g) {
     matrix,
   };
 }
+
+/** The link type each relation is created with, and the kinds it connects (from → to). */
+export const RELATIONS = {
+  Mitigates: { rel: 'mitigates', from: 'requirement', to: 'hazard' },
+  Implements: { rel: 'implements', from: 'change', to: 'requirement' },
+  Verifies: { rel: 'verifies', from: 'test', to: 'requirement' },
+};
+
+/** Why a `type` link from `from` to `to` does not fit the model, or null when it does. */
+export function linkError(g, type, from, to) {
+  const r = RELATIONS[type];
+  if (!r) return `Unknown link type "${type}": use Mitigates, Implements or Verifies.`;
+  const a = g.get(from);
+  const b = g.get(to);
+  if (!a) return `${from} was not found in the project.`;
+  if (!b) return `${to} was not found in the project.`;
+  if (a.kind !== r.from || b.kind !== r.to) {
+    return `${type} links a ${r.from} to a ${r.to}, but ${from} is a ${a.kind} and ${to} is a ${b.kind}.`;
+  }
+  if (g.targets(from, r.rel).some((x) => x.key === to)) return `${from} already ${r.rel} ${to}.`;
+  return null;
+}
+
+const STOP = new Set(('the and for with from into that this when within without while only any not yet are has have ' +
+  'its their them than then per via all one can never every after before during near out').split(' '));
+
+/** Content words of an issue's summary and description, for matching related issues. */
+export function words(issue) {
+  const text = `${issue.summary || ''} ${issue.text || ''}`.toLowerCase();
+  return new Set(text.split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w)).map((w) => (w.length > 4 ? w.replace(/(?<!s)s$/, '') : w)));
+}
+
+/** Best candidate among `pool` for `issue`: the one sharing the most words (at least 2). */
+function bestMatch(issue, pool) {
+  const mine = words(issue);
+  let best = null;
+  for (const c of pool) {
+    const shared = [...words(c)].filter((w) => mine.has(w));
+    if (shared.length >= 2 && (!best || shared.length > best.shared.length)) best = { issue: c, shared };
+  }
+  return best;
+}
+
+/**
+ * Concrete fixes for a project's gaps, for the Rovo agent to propose. Links are only suggested
+ * when the two issues share at least two content words; otherwise the gap is reported as needing
+ * a person's decision, rather than guessing.
+ *   links:      [{ type, from, to, shared: [word], closes: [message] }]
+ *   newTests:   [{ requirement, closes }]   a requirement with no test: create one
+ *   toRun:      [{ test, requirement }]     a test exists but has not passed
+ *   unresolved: [{ key, message }]          no good candidate found
+ */
+export function suggestFixes(g) {
+  const links = new Map();
+  const out = { links: [], newTests: [], toRun: [], unresolved: [] };
+  const propose = (type, from, to, shared, closes) => {
+    const id = `${type}|${from}|${to}`;
+    if (!links.has(id)) links.set(id, { type, from, to, shared, closes: [] });
+    links.get(id).closes.push(closes);
+  };
+  const tryLink = (issue, pool, type, asFrom, message) => {
+    const m = bestMatch(issue, pool);
+    if (!m) return out.unresolved.push({ key: issue.key, message });
+    const [from, to] = asFrom ? [issue.key, m.issue.key] : [m.issue.key, issue.key];
+    propose(type, from, to, m.shared, message);
+  };
+
+  for (const i of g.issues.values()) {
+    if (i.kind === 'hazard' && g.sources(i.key, 'mitigates').length === 0) {
+      tryLink(i, g.ofKind('requirement'), 'Mitigates', false, `${i.key} is not mitigated by any requirement`);
+    } else if (i.kind === 'change' && g.targets(i.key, 'implements').length === 0) {
+      tryLink(i, g.ofKind('requirement'), 'Implements', true, `${i.key} implements no requirement`);
+    } else if (i.kind === 'requirement') {
+      if (i.safety && g.targets(i.key, 'mitigates').length === 0) {
+        tryLink(i, g.ofKind('hazard'), 'Mitigates', true, `${i.key} is safety-related but mitigates no hazard`);
+      }
+      const tests = g.sources(i.key, 'verifies');
+      if (tests.length === 0) out.newTests.push({ requirement: i.key, closes: `${i.key} has no test verifying it` });
+      for (const t of tests.filter((x) => !x.done)) out.toRun.push({ test: t.key, requirement: i.key });
+    }
+  }
+  out.links = [...links.values()];
+  return out;
+}

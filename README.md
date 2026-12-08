@@ -24,7 +24,7 @@ blocks a release while it has gaps.
 | **Project page** | Counts, every blocking gap and warning, and a traceability matrix with a status per requirement |
 | **Audit report** | One click publishes a dated report (summary, gaps, matrix) as a Confluence page: the evidence for a safety case or an auditor |
 | **Workflow validator** | "Safety Trace: traceability complete" refuses a transition (e.g. to Done) while the item has blocking gaps, and says why |
-| **Rovo agent** | "Safety Reviewer" answers "What blocks the release of project SARA?" or "Show me the traceability of SARA-11", using the app's actions |
+| **Rovo agent** | "Safety Reviewer" answers "What blocks the release of project SARA?", and on "How can we fix the gaps?" proposes concrete fixes (a link to add, a test to create or run) and applies the ones the user accepts |
 | **Demo in one click** | Creates a project for SARA, an autonomous rescue boat, with hazards, requirements, changes and tests, some links deliberately missing |
 
 ### The model: plain Jira, nothing to configure
@@ -62,6 +62,11 @@ hazard, change **Implements** requirement, test **Verifies** requirement.
      Click **Publish audit report to Confluence** and open the page it creates.
 4. **Rovo:** open Ask Rovo, choose the **Safety Reviewer** agent, and ask
    *"What blocks the release of project SARA?"*. It lists 5 blocking gaps and 1 warning.
+   Then ask *"How can we fix the gaps in project SARA?"*. It proposes linking R6 "Cap thrust at 30%
+   without a GPS fix" to hazard H4 "Loss of position fix" (one link closes two gaps), creating a
+   test for R5, running T3, and says that no requirement matches C5, so a person must decide.
+   Answer *"Yes, apply fix 1"*: Rovo shows the change for review, and after **Confirm** the link
+   exists and the gaps drop.
 5. **Release gate:** Space settings → Workflows → edit the workflow → click the **Any** transition
    into **Done** → **Add rule** → **Safety Trace: traceability complete** → Add → **Update workflow**.
    Then move **SARA-13** to Done: Jira refuses with *"Safety Trace: traceability incomplete. SARA-19
@@ -76,7 +81,7 @@ hazard, change **Implements** requirement, test **Verifies** requirement.
 | `jira:projectPage` | `app/src/frontend/page.jsx` |
 | `jira:globalPage` | `app/src/frontend/home.jsx` |
 | `jira:workflowValidator` (function) | `app/src/validator.js` |
-| `rovo:agent` + two `action` modules | `app/manifest.yml`, `app/src/rovo.js` |
+| `rovo:agent` + five `action` modules (3 read, 2 write) | `app/manifest.yml`, `app/src/rovo.js` |
 | Confluence REST (v2 pages) | `app/src/trace/report.js` |
 
 UI Kit (`@forge/react`) for all views; one resolver for the UI (`app/src/resolvers/index.js`).
@@ -87,6 +92,13 @@ The app calls Jira and Confluence **as the app**, so no user ever meets a consen
 checks the **current user's own Jira permissions** first (`app/src/trace/auth.js`): reading a
 project needs Browse Projects; creating the demo or publishing a report needs Jira administrator.
 The workflow validator fails closed: if it cannot check, it refuses the transition.
+
+The agent's write actions (`add-trace-link`, `create-test`) run only after the user accepts a
+proposal and confirms it in Rovo's review step. They check the user's Link Issues (and Create
+Issues) permissions, and refuse a link that does not fit the model (a requirement can only
+mitigate a hazard, and so on). Proposed links come from shared words between two work items
+(`suggestFixes` in `rules.js`); with fewer than two shared words the agent proposes nothing and
+says a person must decide. It never marks a test as passed.
 
 ### Limits
 
@@ -99,7 +111,7 @@ The workflow validator fails closed: if it cannot check, it refuses the transiti
 
 ```bash
 npm install                    # Forge CLI (repo root)
-cd app && npm install && node --test test/    # 12 unit tests of the rules and the report
+cd app && npm install && node --test test/    # 15 unit tests: rules, report, fix suggestions
 cd .. && ./forge.sh deploy -e development      # forge.sh runs the CLI on Node 24 (see the script)
 ./forge.sh install --site <site>.atlassian.net --product jira -e development
 ```

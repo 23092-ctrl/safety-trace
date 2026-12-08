@@ -44,10 +44,10 @@ const LINKS = [
 
 const PASSED = ['T1', 'T2', 'T4', 'T5']; // T3 stays open: its requirement is not verified yet
 
-const adf = (text) => ({ type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] });
+export const adf = (text) => ({ type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] });
 
 /** Picks the issue type to create: Task if the project has it, else the first non-subtask type. */
-async function issueTypeId(projectKey) {
+export async function issueTypeId(projectKey) {
   const meta = await jira('app', route`/rest/api/3/issue/createmeta/${projectKey}/issuetypes`);
   const types = (meta.issueTypes || meta.values || []).filter((t) => !t.subtask);
   const t = types.find((x) => x.name === 'Task') || types[0];
