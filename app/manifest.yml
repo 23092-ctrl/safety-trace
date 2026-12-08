@@ -1,0 +1,102 @@
+modules:
+  jira:issuePanel:
+    - key: safety-trace-panel
+      resource: panel
+      resolver:
+        function: resolver
+      render: native
+      title: Safety Trace
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  jira:projectPage:
+    - key: safety-trace-page
+      resource: page
+      resolver:
+        function: resolver
+      render: native
+      title: Safety Trace
+  jira:globalPage:
+    - key: safety-trace-home
+      resource: home
+      resolver:
+        function: resolver
+      render: native
+      title: Safety Trace
+  jira:workflowValidator:
+    - key: safety-trace-validator
+      name: "Safety Trace: traceability complete"
+      description: Blocks the transition while the issue has blocking traceability gaps (untested requirement, safety requirement without hazard, change without requirement).
+      function: validator
+  rovo:agent:
+    - key: safety-reviewer
+      name: Safety Reviewer
+      description: Answers traceability questions for safety-critical projects (ISO 26262, IEC 62304) - what blocks a release, what is untested, how an issue traces to hazards and tests.
+      prompt: |
+        You are Safety Reviewer, an assistant for teams building safety-critical systems in Jira.
+        Traceability model: hazards (label "hazard"), requirements (label "requirement", plus
+        "safety" when safety-related), tests (label "test", passed when Done) and changes (any
+        other issue). Links: requirement Mitigates hazard, change Implements requirement,
+        test Verifies requirement.
+        Use the get-trace action for questions about one issue and the list-gaps action for
+        questions about a project or a release. Base every answer only on what the actions
+        return; quote issue keys; never invent links or test results. When something is missing,
+        say exactly which link or test would close the gap.
+      conversationStarters:
+        - What blocks the release of project SARA?
+        - Which requirements are not verified yet?
+        - Show me the traceability of SARA-11
+      actions:
+        - get-trace
+        - list-gaps
+  action:
+    - key: get-trace
+      name: Get traceability of an issue
+      function: rovo-get-trace
+      actionVerb: GET
+      description: Returns how one Jira issue traces to hazards, requirements, changes and tests, and its traceability gaps.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example SARA-12.
+    - key: list-gaps
+      name: List traceability gaps of a project
+      function: rovo-list-gaps
+      actionVerb: GET
+      description: Returns a project's traceability summary, every blocking gap and warning, and the requirements not verified yet.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example SARA.
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: validator
+      handler: index.validate
+    - key: rovo-get-trace
+      handler: index.getTrace
+    - key: rovo-list-gaps
+      handler: index.listGaps
+resources:
+  - key: panel
+    path: src/frontend/panel.jsx
+  - key: page
+    path: src/frontend/page.jsx
+  - key: home
+    path: src/frontend/home.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - manage:jira-configuration
+    - manage:jira-project
+    - read:space:confluence
+    - write:page:confluence
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/29969d3d-9b64-45ff-bb5d-d37b0a798035
