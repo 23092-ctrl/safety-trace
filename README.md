@@ -6,6 +6,8 @@ test, and a release gate that refuses to close work until the chain is complete.
 
 Built on Atlassian Forge for Codegeist 2026 (category: Apps for Specialized Industries).
 
+**Demo video (4 min):** https://youtu.be/VZQGdUidMbk · **Install:** see [Try it (for judges)](#try-it-for-judges)
+
 ## The problem
 
 Teams that build cars, medical devices or robots must prove, for every release, that each identified
@@ -49,8 +51,8 @@ hazard, change **Implements** requirement, test **Verifies** requirement.
 
 ## Try it (for judges)
 
-1. **Install** Safety Trace with the installation link from the submission, on a site with Jira
-   (and Confluence, for the audit report). Rovo must be enabled for the agent.
+1. **Install** Safety Trace on a site with Jira (and Confluence, for the audit report) with
+   **[this installation link](https://developer.atlassian.com/console/install/29969d3d-9b64-45ff-bb5d-d37b0a798035?signature=AYABeMNYMsl3J8rShjMywlWgBZwAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBAt6vEAcyevjBL6tNeIdw3AAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDEzf93%2FQqvosXfpIBwIBEIA7dD0P5CZWscUxG2La2Y1z7cxGTBFtbd4QvPFad%2FdfB%2FkQ4OvCTcSxFjFLbTCOVqgjI5XnGyRc2n%2BP8%2BQAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHHULqS9qA8s6i2%2BvvXKtBLAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMnpas9ggyOcDSceT5AgEQgDu76VSN5XlNT%2FjFbudg84GqHBt7tSuHiTcUzO2U2ZrYjesOJc5c%2B%2BkxTsCrXDwjOVBm2iB843zLq%2BHe9QAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAW9mpRMVghlstrvlSROf5a4AAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAy0Yxrug7lNwMwKgEsCARCAO1D%2BmLCscTIgAEADebJ5NRqTG72vO%2BcOt5tmOjzS2Bn1KuG11RCXPdtXhDi%2FC0GRHXfPu8ISWeJ0qIXdAgAAAAAMAAAQAAAAAAAAAAAAAAAAAARSzqQQGaGQiTK5%2FLTWVdn%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLyvGOX9BssPm6YsWC8Ne%2Bev1NtPm2q0fT8%2FLr%2BrjjhVjKH4sjtWaozuP5%2FbVRNd5bzTEO6%2BgU%2BxhFm1Z7E1e8xa48%3D&product=confluence&product=jira)**. Rovo must be enabled for the agent.
 2. In Jira, open **Apps → Safety Trace** and click **Create the SARA demo project**. It runs in three
    steps (project, 21 work items, 14 links), each shown on the button. You need to be a Jira
    administrator: the demo creates a project and three link types.
